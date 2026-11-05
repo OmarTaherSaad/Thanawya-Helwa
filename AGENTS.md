@@ -156,3 +156,7 @@ php artisan test            # 33 tests
 - `team/tags` and `team/posts` resources are not wrapped in `role:THteam`; access relies on policies.
 - Telescope gate email list is empty.
 - Meilisearch env exists; production driver unknown — check before relying on it.
+
+## Past AI sessions
+
+`docs/ai-sessions/` holds text exports of earlier Claude Code sessions (prompts, replies, commands; tool output omitted). Read the newest first for recent context. Re-export with `python3 scripts/export-claude-sessions.py`.
