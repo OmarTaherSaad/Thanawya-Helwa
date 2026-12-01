@@ -54,11 +54,11 @@
 @endsection
 
 @section('scripts')
-    <script>
+    <script type="module">
         $(".deleteBtn").on('click',(e) => {
             e.preventDefault;
             $("#deleteTag").attr('action',$(e.target).data('id'));
             $("#DeleteTagName").html($(e.target).data('name'));
         });
-    </script>
+</script>
 @endsection

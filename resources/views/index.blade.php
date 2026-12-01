@@ -6,7 +6,7 @@
 <script defer>
     //Load css files
     var tag = document.createElement("link");
-    tag.href = "{{ mix('css/home.css') }}";
+    tag.href = "{{ \Illuminate\Support\Facades\Vite::asset('resources/sass/home.scss') }}";
     tag.setAttribute('rel', 'stylesheet');
     document.getElementsByTagName("head")[0].appendChild(tag);
 </script>
@@ -217,5 +217,5 @@
 </section>
 @endsection
 @section('scripts')
-<script src="{{ mix('js/home.js') }}"></script>
+@vite('resources/js/home.js')
 @endsection

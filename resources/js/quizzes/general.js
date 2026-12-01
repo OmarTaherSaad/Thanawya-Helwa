@@ -1,11 +1,11 @@
-import Vue from 'vue';
+import "../bootstrap";
+import { createApp } from "vue";
 
-import MCQquestion from "./components/mcq-question";
-Vue.component("mcq-question", MCQquestion);
+import MCQquestion from "./components/mcq-question.vue";
 
-window.quizApp = new Vue({
-    el: "#quiz-maker-container",
-    data: {
+window.quizApp = createApp({
+    components: { McqQuestion: MCQquestion },
+    data: () => ({
         questions: [],
         description: "",
         subject: null,
@@ -13,7 +13,7 @@ window.quizApp = new Vue({
         submitURL: null,
         alerts: null,
         alertsList: null
-    },
+    }),
     methods: {
         submit() {
             let marks = 0;
@@ -33,4 +33,4 @@ window.quizApp = new Vue({
             this.total_mark = marks;
         }
     }
-});
+}).mount("#quiz-maker-container");

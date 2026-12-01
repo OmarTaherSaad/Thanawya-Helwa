@@ -149,7 +149,7 @@
 @endsection
 
 @section('scripts')
-    <script>
+    <script type="module">
         $(document).on('click', '.deleteBtn', function (e) {
             e.preventDefault();
             const $btn = $(this);
@@ -160,5 +160,6 @@
         function resetFilters() {
             $('#filterForm select').prop('selectedIndex', 0);
         }
-    </script>
+    window.resetFilters = resetFilters;
+</script>
 @endsection

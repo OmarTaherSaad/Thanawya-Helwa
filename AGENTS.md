@@ -25,7 +25,7 @@ Public Arabic RTL site for Egyptian Thanawya Amma students. UI strings are Arabi
 | PHP / Laravel | `^8.4` (`.php-version` = 8.4) / `^12.60`. Old-style app skeleton: `app/Http/Kernel.php`, `app/Console/Kernel.php`, `RouteServiceProvider` with string `Controller@method` routes. |
 | Models | Root namespace for old ones: `App\User`, `App\Quiz`, `App\MinistryExam`, `App\MyCodes`. Newer under `App\Models\{Tansik,Team,Ticketing}`. |
 | DB | MySQL. 43 migrations (2019–2026). Factories for all main models. |
-| Frontend | Mix 6 (`webpack.mix.js`), Vue 2.7, Bootstrap 5, jQuery, axios. Node 20 in CI. Entry points: `app.js`, `home.js`, `edges.js`, `forms.js`, `members.js`, `post.js`, `email-sender.js`, `notifications.js`, `quizzes/*.js`. CKEditor copied from `resources/ckeditor` → `public/texteditor`. |
+| Frontend | Vite 8 (`vite.config.js`, output `public/build`), Vue 3 (in-DOM templates, full build alias), Bootstrap 5, jQuery, axios. Node 22 in CI. Entry points: `app.js`, `home.js`, `edges.js`, `forms.js`, `members.js`, `post.js`, `email-sender.js`, `notifications.js`, `quizzes/*.js`, plus `resources/sass/*.scss`. Blade uses `@vite(...)`; entries are deferred ES modules, so inline scripts that need `$`/`axios`/`window.vueApp` must be `<script type="module">`. `public/texteditor` and `public/css/fontawesome.css` are committed static files. |
 | Search | Scout. `.env.example` driver `database`; tests `collection`. Meilisearch client installed, not assumed live. Searchable: `University`, `UniFac` (active only). |
 | Packages | artesaos/seotools, spatie/laravel-medialibrary 11 (custom path: `MediaLibraryCustomPathGenerator`), socialite (Facebook), telescope (gate list empty → no access outside local), laravelpwa, laravel-page-speed, simple-qrcode, rap2hpoutre/laravel-log-viewer, pusher/echo. |
 | Composer | `config.platform-check: false` on purpose. Keep until web PHP is confirmed 8.4+. |
@@ -107,7 +107,7 @@ Source of truth: `app/Support/Tansik/ThanawyaCoordinationSystem.php`.
 ## Deploy and ops
 
 1. Push `master` → `.github/workflows/main.yml` (concurrency `production`, no cancel).
-2. Build job: Node 20, `npm ci`, `npm run production`, `git checkout -B deploy`, `git add -f public/`, force-push `deploy`.
+2. Build job: Node 22, `npm ci`, `npm run build`, `git checkout -B deploy`, `git add -f public/`, force-push `deploy`.
 3. Server job (appleboy/ssh-action, 15 min): `cd ~/domains/thanawyahelwa.org/public_html`, `git reset --hard origin/deploy`, `scripts/server-deploy.sh`.
 4. Script: rm `bootstrap/cache/*.php` → `composer install --no-dev` → `artisan down` → `optimize:clear` + config/route/view cache → `migrate --force` → `queue:restart` → `up`. Trap always brings site up.
 
@@ -150,7 +150,7 @@ php artisan test            # 33 tests
 
 - Production serves `deploy`, not `master`. Compiled assets on `master` may be stale.
 - `DeployController` + `POST /api/webhook/githhub` (typo is real) → calls dead `~/thanawyahelwa.org/deploy.sh`. Do not use.
-- TAS routes commented out in `routes/web.php`; controllers in `app/Http/Controllers/Ticketing/`, views `tas/`, `payments/`, JS `ticketsScan.js`, `payment.js`, `tas-schedule.js`, `scheduleMaker.js`, `herman.js` not built by Mix (`mix()` calls for them would fail).
+- TAS routes commented out in `routes/web.php`; controllers in `app/Http/Controllers/Ticketing/`, views `tas/`, `payments/`, their Vue 2 JS (`ticketsScan.js`, `payment.js`, `tas-schedule.js`, `herman.js`) was never built and is deleted; `scheduleMaker.js` remains for the legacy `ScheduleMaker.php`.
 - `resources/views/tansik/previous-edges.blade copy.php` is a stray copy. `Composer Command.txt` references `ea-php72` and is obsolete.
 - `HomeController` and `components/ExampleComponent.vue` have no references.
 - `team/tags` and `team/posts` resources are not wrapped in `role:THteam`; access relies on policies.

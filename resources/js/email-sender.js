@@ -1,15 +1,15 @@
-import Vue from 'vue';
+import "./bootstrap";
+import { createApp } from "vue";
 
-window.vueApp = new Vue({
-    el: "#app",
-    data: {
+window.vueApp = createApp({
+    data: () => ({
         submitURL: null,
         alerts: null,
         alertsList: null,
         emails: "",
         mail_body: "",
         mail_subject: ""
-    },
+    }),
     methods: {
         sendMails() {
             let alerts = "";
@@ -48,4 +48,4 @@ window.vueApp = new Vue({
                 });
         }
     }
-});
+}).mount("#app");

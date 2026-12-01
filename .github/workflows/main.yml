@@ -25,15 +25,15 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
-      - name: Mix production assets
+      - name: Vite production assets
         run: |
           echo "::group::npm ci"
           npm ci
           echo "::endgroup::"
-          npm run production
+          npm run build
 
       - name: Push deploy branch
         id: push

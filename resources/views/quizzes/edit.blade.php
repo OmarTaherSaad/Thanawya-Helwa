@@ -105,11 +105,11 @@
     </div>
 @endsection
 @section('scripts')
-    <script src="{{ mix('js/quizzes/quiz-maker.js') }}"></script>
-    <script defer>
+    @vite('resources/js/quizzes/quiz-maker.js')
+    <script type="module">
         window.quizApp.$data.saveURL = "{{ route('quiz.update', ['quiz' => $quiz]) }}";
         window.quizApp.$data.MCQ = {!! json_encode($quiz->questions) !!};
         window.quizApp.$data.subject = "{{ $quiz->subject }}";
         window.quizApp.$data.desc = "{{ $quiz->description }}";
-    </script>
+</script>
 @endsection

@@ -126,10 +126,10 @@
 @endsection
 
 @section('scripts')
-<script defer>
+<script type="module">
     //Animate "loading" text
-    i = 0;
-    text = "جاري إحضار الفيديو";
+    let i = 0;
+    let text = "جاري إحضار الفيديو";
     setInterval(function() {
     $(".loading").html(text+Array((++i % 4)+1).join("."));
     if (i===10) text = "جاري إحضار الفيديو";

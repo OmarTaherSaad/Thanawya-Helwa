@@ -1,3 +1,4 @@
+import "./bootstrap";
 import { loadProgressBar } from 'axios-progress-bar';
 
 loadProgressBar();

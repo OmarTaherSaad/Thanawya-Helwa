@@ -1,7 +1,6 @@
 @extends('layouts.app')
 @section('title',$member->name)
 @section('head')
-<link type="text/css" rel="stylesheet" href="{{ mix('css/enlarge.css') }}">
 @endsection
 
 @section('content')
@@ -50,7 +49,7 @@
 @endsection
 
 @section('scripts')
-    <script>
+    <script type="module">
         $(function() {
             $('img.enlarge').on('click', function() {
                 console.log($(this).attr('srcset'));
@@ -58,5 +57,5 @@
                 $('#enlargeImageModal').modal('show');
             });
         });
-    </script>
+</script>
 @endsection

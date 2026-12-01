@@ -1,3 +1,4 @@
+import "./bootstrap";
 $(document).on("focus", "input:not([type=submit]), textarea", function ()
 {
     $(this).parents('.form-group').addClass('focused');

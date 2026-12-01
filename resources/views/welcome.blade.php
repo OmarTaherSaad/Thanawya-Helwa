@@ -17,7 +17,7 @@
             </li>
         </ul>
     </div>
-    <script src="{{ mix('js/notifications.js') }}"></script>
+    @vite('resources/js/notifications.js')
     <script defer>
 
     </script>

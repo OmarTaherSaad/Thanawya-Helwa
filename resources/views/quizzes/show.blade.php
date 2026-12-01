@@ -59,8 +59,8 @@
     </section>
 @endsection
 @section('scripts')
-    <script src="{{ mix('js/quizzes/general.js') }}"></script>
-    <script defer>
+    @vite('resources/js/quizzes/general.js')
+    <script type="module">
         window.quizApp.$data.questions = {!! json_encode($questions) !!};
-    </script>
+</script>
 @endsection

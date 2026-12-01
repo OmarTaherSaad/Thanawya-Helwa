@@ -68,12 +68,12 @@
 </div>
 @endsection
 @section('scripts')
-    <script>
+    <script type="module">
         $(".editUser").on('click',(e) => {
             e.preventDefault;
             $(".productForm").attr('action',$(e.target).data('id'));
             $(".editProduct").html($(e.target).data('name'));
             $("#editPM").val($(e.target).data('multiplier'));
         });
-    </script>
+</script>
 @endsection

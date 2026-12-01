@@ -1,6 +1,6 @@
 @auth
 @if(Auth::user()->isTeamMember())
-<script src="{{ mix('js/notifications.js') }}" defer></script>
+@vite('resources/js/notifications.js')
 <script>
     window.userId = {{ auth()->user()->id }};
     //Get Notifications

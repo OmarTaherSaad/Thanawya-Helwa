@@ -102,8 +102,8 @@
 </div>
 @endsection
 @section('scripts')
-<script src="{{ mix('js/quizzes/quiz-maker.js') }}"></script>
-<script defer>
+@vite('resources/js/quizzes/quiz-maker.js')
+<script type="module">
     window.quizApp.$data.saveURL = "{{ route('quiz.store') }}";
 </script>
 @endsection

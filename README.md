@@ -54,7 +54,7 @@ You should see 33 passing tests (state on 2026-10-16). Tests use an in-memory se
 | Layer | What |
 | --- | --- |
 | Backend | Laravel 12, PHP 8.4, MySQL |
-| Frontend | Blade views, Vue 2.7, Bootstrap 5, jQuery, built with Laravel Mix 6 (Node 20 in CI) |
+| Frontend | Blade views, Vue 3, Bootstrap 5, jQuery, built with Vite 8 (Node 22 in CI) |
 | Search | Laravel Scout. The `database` driver is the default. Meilisearch is optional. |
 | SEO | artesaos/seotools, our own sitemap and `robots.txt`, canonical-host redirect |
 | Other | spatie/laravel-medialibrary (images), Socialite (Facebook login), Telescope, PWA (silviolleite/laravelpwa), laravel-page-speed, AdSense |
@@ -139,7 +139,7 @@ Timeout, IPv4, and proxy settings are listed at the bottom of `.env.example`.
 
 Pushing to `master` deploys to production. No other step is needed.
 
-1. GitHub Actions (`.github/workflows/main.yml`) builds the assets with `npm run production`.
+1. GitHub Actions (`.github/workflows/main.yml`) builds the assets with `npm run build`.
 2. It force-pushes the code and built `public/` to the `deploy` branch.
 3. It connects to the Hostinger server over SSH, resets the server to `origin/deploy`, and runs `scripts/server-deploy.sh`.
 

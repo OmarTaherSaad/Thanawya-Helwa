@@ -62,5 +62,5 @@
 @endsection
 
 @section('scripts')
-    <script type="text/javascript" src="{{ mix('js/forms.js') }}" defer></script>
+    @vite('resources/js/forms.js')
 @endsection

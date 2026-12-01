@@ -1,4 +1,0 @@
-/* NProgress, (c) 2013, 2014 Rico Sta. Cruz - http://ricostacruz.com/nprogress
- * @license MIT */
-
-/*! Axios v1.19.0 Copyright (c) 2026 Matt Zabriskie and contributors */
