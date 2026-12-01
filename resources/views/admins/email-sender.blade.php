@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title','Email Sender')
 @section('head')
-<link rel="stylesheet" href="{{ mix('css/texteditor.css') }}" />
+<link rel="stylesheet" href="{{ asset('css/texteditor.css') }}" />
 @endsection
 @section('content')
 <div id="app" class="m-2">
@@ -50,9 +50,9 @@
 @endsection
 
 @section('scripts')
-<script src="{{ mix('js/email-sender.js') }}"></script>
+@vite('resources/js/email-sender.js')
 <script src="{{ asset('texteditor/ckeditor.js') }}"></script>
-<script defer>
+<script type="module">
     CKEDITOR.replace('textEditor', {});
     window.vueApp.$data.submitURL = $("#submitForm").attr('action');
 </script>

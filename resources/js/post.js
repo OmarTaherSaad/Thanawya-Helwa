@@ -1,13 +1,12 @@
-import Vue from 'vue';
+import "./bootstrap";
+import { createApp } from "vue";
 
 import Multiselect from "vue-multiselect";
 import "vue-multiselect/dist/vue-multiselect.min.css";
 
-Vue.component("multiselect", Multiselect);
-
-window.vueApp = new Vue({
-    el: "#app",
-    data: {
+window.vueApp = createApp({
+    components: { Multiselect },
+    data: () => ({
         post_content: "",
         is_draft: 1,
         cowriter: "",
@@ -20,7 +19,7 @@ window.vueApp = new Vue({
         redirectURL: null,
         alerts: null,
         alertsList: null
-    },
+    }),
     computed: {
         tagsValues() {
             var temp = [];
@@ -160,4 +159,4 @@ window.vueApp = new Vue({
                 });
         }
     }
-});
+}).mount("#app");

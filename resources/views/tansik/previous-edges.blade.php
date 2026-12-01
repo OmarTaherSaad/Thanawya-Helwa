@@ -6,7 +6,7 @@
         window.location.href = '/offline';
     }
 </script>
-<link rel="stylesheet" href="{{ mix('css/coordination-previous-edges.css') }}">
+@vite('resources/sass/coordination-previous-edges.scss')
 @endsection
 @section('content')
 <div id="edgesApp" class="coordination-page w-100 px-0 px-sm-1">
@@ -99,9 +99,8 @@
                     جدول الحدود الأدنى
                 </div>
                 <div v-if="coordinationFieldsReady" class="coordination-pagination coordination-pagination--top d-none d-md-flex flex-column align-items-stretch w-100 w-md-auto gap-2">
-                    <vuetable-pagination-info ref="paginationInfoTop" class="text-center text-md-end small text-muted"></vuetable-pagination-info>
-                    <vuetable-pagination-bootstrap ref="paginationTop"
-                        @vuetable-pagination:change-page="onChangePage"></vuetable-pagination-bootstrap>
+                    <div class="text-center text-md-end small text-muted" v-text="paginationInfo"></div>
+                    <pagination-bootstrap :pagination="pagination" @change-page="onChangePage"></pagination-bootstrap>
                 </div>
             </div>
             <div v-if="!coordinationFieldsReady && !coordinationFieldsError" class="card-body text-center py-5 px-3">
@@ -117,17 +116,32 @@
             <template v-else>
                 <div class="card-body p-0">
                     <div class="coordination-table-scroll">
-                        <vuetable ref="vuetable" api-url="{{ route('tansik.get_edges') }}" http-method="post"
-                            :fields="fields" :css="tableCss.table" pagination-path="" :per-page="perPage"
-                            :append-params="{ section: section, filter: filterInput, thanawya_system: thanawyaSystem }"
-                            :show-sort-icons="true" @vuetable:pagination-data="onPaginationData" track-by="rowKey"
-                            @vuetable:loading="loading()" @vuetable:loaded="loaded()" :sort-order="sort"></vuetable>
+                        <table class="table table-sm table-bordered table-hover table-striped align-middle coordination-edges-table mb-0"
+                            :class="{ loading: tableLoading }">
+                            <thead class="table-dark mb-0">
+                                <tr>
+                                    <th v-for="field in fields" :key="field.name" scope="col"
+                                        :class="{ sortable: field.sortField }" :style="field.sortField ? 'cursor: pointer' : ''"
+                                        @click="sortBy(field)">
+                                        <span v-text="field.title"></span>
+                                        <i v-if="field.sortField" :class="sortIcon(field)" class="ms-1" aria-hidden="true"></i>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="mb-0">
+                                <tr v-for="row in rows" :key="row.rowKey">
+                                    <td v-for="field in fields" :key="field.name" v-text="cell(row, field)"></td>
+                                </tr>
+                                <tr v-if="!tableLoading && rows.length === 0">
+                                    <td :colspan="fields.length" class="text-center text-muted py-4">لا توجد نتائج</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
                 <div class="card-footer bg-light py-3 coordination-pagination">
-                    <vuetable-pagination-info ref="paginationInfo" class="text-center small text-muted mb-2"></vuetable-pagination-info>
-                    <vuetable-pagination-bootstrap ref="pagination" @vuetable-pagination:change-page="onChangePage">
-                    </vuetable-pagination-bootstrap>
+                    <div class="text-center small text-muted mb-2" v-text="paginationInfo"></div>
+                    <pagination-bootstrap :pagination="pagination" @change-page="onChangePage"></pagination-bootstrap>
                 </div>
             </template>
         </template>
@@ -146,6 +160,7 @@
     window.coordinationStudentHints = @json($coordinationStudentHints);
     window.coordinationPercentMaxBySystem = @json($coordinationPercentMaxBySystem);
     window.coordinationTableFieldsUrl = @json(route('tansik.coordination_table_fields'));
+    window.coordinationEdgesUrl = @json(route('tansik.get_edges'));
 </script>
-<script defer src="{{ mix('js/edges.js') }}"></script>
+@vite('resources/js/edges.js')
 @endsection

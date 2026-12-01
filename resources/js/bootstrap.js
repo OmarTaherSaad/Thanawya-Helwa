@@ -1,34 +1,19 @@
-window._ = require('lodash');
-window.$ = window.jQuery = require('jquery');
-// Bootstrap 5 + Popper 2 (bundle). Expose API for Vue mounts / inline scripts (webpack does not set global.bootstrap).
-window.bootstrap = require('bootstrap/dist/js/bootstrap.bundle.js');
+import _ from "lodash";
+import jQuery from "jquery";
+import * as bootstrap from "bootstrap";
+import axios from "axios";
 
-/**
- * We'll load the axios HTTP library which allows us to easily issue requests
- * to our Laravel back-end. This library automatically handles sending the
- * CSRF token as a header based on the value of the "XSRF" token cookie.
- */
-window.axios = require('axios');
-window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+// Blade inline scripts and jQuery plugins expect these globals.
+window._ = _;
+window.$ = window.jQuery = jQuery;
+window.bootstrap = bootstrap;
+window.axios = axios;
 
-/**
- * Next we will register the CSRF Token as a common header with Axios so that
- * all outgoing HTTP requests automatically have it attached. This is just
- * a simple convenience so we don't have to attach every token manually.
- */
+axios.defaults.headers.common["X-Requested-With"] = "XMLHttpRequest";
 
-let token = document.head.querySelector('meta[name="csrf-token"]');
-
-if (token)
-{
-    window.axios.defaults.headers.common['X-CSRF-TOKEN'] = token.content;
-} else
-{
-    console.error('CSRF token not found: https://laravel.com/docs/csrf#csrf-x-csrf-token');
+const token = document.head.querySelector('meta[name="csrf-token"]');
+if (token) {
+    axios.defaults.headers.common["X-CSRF-TOKEN"] = token.content;
+} else {
+    console.error("CSRF token not found: https://laravel.com/docs/csrf#csrf-x-csrf-token");
 }
-
-/**
- * Echo exposes an expressive API for subscribing to channels and listening
- * for events that are broadcast by Laravel. Echo and event broadcasting
- * allows your team to easily build robust real-time web applications.
- */

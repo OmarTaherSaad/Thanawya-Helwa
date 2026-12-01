@@ -102,7 +102,7 @@
 @endsection
 
 @section('scripts')
-    <script>
+    <script type="module">
         $(".deleteBtn").on('click', (e) => {
             e.preventDefault;
             $("#deletePost").attr('action', $(e.target).data('id'));
@@ -113,5 +113,6 @@
             $("#filterForm select").prop('selectedIndex', 0);
             $("#filterForm input").val('');
         }
-    </script>
+    window.resetFilters = resetFilters;
+</script>
 @endsection

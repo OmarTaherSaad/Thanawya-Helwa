@@ -8,7 +8,7 @@
             window.location.href = '/offline';
         }
 </script>
-    <link rel="stylesheet" href="{{ mix('css/forms.css') }}">
+    @vite('resources/sass/forms.scss')
 @endsection
 
 @section('content')
@@ -88,9 +88,9 @@
 @endsection
 
 @section('scripts')
-    <script type="text/javascript" src="{{ mix('js/forms.js') }}" defer></script>
+    @vite('resources/js/forms.js')
     <script defer src="https://www.google.com/recaptcha/api.js?render=6LfeSKsUAAAAAKAiHeGSYBkabpC6mh9ZmzbTKSma"></script>
-    <script defer>
+    <script type="module">
         window.addEventListener('load',function() {
             //Google reCaptcha
             grecaptcha.ready(function() {
@@ -101,5 +101,5 @@
                 });
             });
         })
-    </script>
+</script>
 @endsection

@@ -35,5 +35,4 @@
 @endsection
 
 @section('scripts')
-    <script src="{{ mix('js/ticketsScan.js') }}"></script>
 @endsection

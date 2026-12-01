@@ -1,57 +1,40 @@
-import "./coordination-axios-setup";
-import Vue from "vue";
-import Vuetable from "vuetable-2";
-import VuetablePaginationBootstrap from "./components/VuetablePaginationBootstrap";
-import VuetablePaginationInfo from "vuetable-2/src/components/VuetablePaginationInfo";
+import "./bootstrap";
+import { createApp } from "vue";
+import PaginationBootstrap from "./components/PaginationBootstrap.vue";
 
-window.vueApp = new Vue({
-    el: "#edgesApp",
-    components: {
-        Vuetable,
-        VuetablePaginationInfo,
-        VuetablePaginationBootstrap,
-    },
+const csrfToken = () => {
+    const token = document.querySelector('meta[name="csrf-token"]');
+    return token ? token.getAttribute("content") : "";
+};
+
+window.vueApp = createApp({
+    components: { PaginationBootstrap },
     data() {
         return {
-            edges: null,
-            fields: ["avg", "name"],
+            fields: window.fields || [],
             section: "E",
             thanawyaSystem: "",
             pageOptions: [10, 20, 30, 50, 100, 300],
             perPage: 50,
             percent: "0",
-            isTyping: false,
             filterInput: "",
             sort: [],
-            _filterTimer: null,
-            _fieldsReloadTimer: null,
-            /** Vuetable mounts only after coordination_table_fields succeeds (avoids load/race with wrong columns). */
+            rows: [],
+            pagination: null,
+            tableLoading: false,
+            /** Table loads only after coordination_table_fields succeeds (avoids load/race with wrong columns). */
             coordinationFieldsReady: false,
             coordinationFieldsError: null,
-            _coordinationFieldsAbort: null,
-            tableCss: {
-                table: {
-                    tableWrapper: "",
-                    tableHeaderClass: "table-dark mb-0",
-                    tableBodyClass: "mb-0",
-                    tableClass:
-                        "table table-sm table-bordered table-hover table-striped align-middle coordination-edges-table mb-0",
-                    loadingClass: "loading",
-                    ascendingIcon: "fas fa-chevron-up",
-                    descendingIcon: "fas fa-chevron-down",
-                    ascendingClass: "sorted-asc",
-                    descendingClass: "sorted-desc",
-                    sortableIcon: "fas fa-sort",
-                    detailRowClass: "vuetable-detail-row",
-                    handleIcon: "fas fa-bars text-secondary",
-                    renderIcon(classes) {
-                        return `<i class="${classes.join(" ")}"></i>`;
-                    },
-                },
-            },
         };
     },
     computed: {
+        paginationInfo() {
+            const p = this.pagination;
+            if (!p || !p.total) {
+                return "لا توجد نتائج";
+            }
+            return "عرض " + p.from + " إلى " + p.to + " من " + p.total;
+        },
         systemHintText() {
             const hints = window.coordinationStudentHints || {};
             return this.thanawyaSystem ? hints[this.thanawyaSystem] || "" : "";
@@ -100,36 +83,28 @@ window.vueApp = new Vue({
         },
     },
     created() {
-        this.fields = window.fields;
         window.fields = null;
+        this._filterTimer = null;
+        this._fieldsReloadTimer = null;
+        this._coordinationFieldsAbort = null;
+        this._tableAbort = null;
     },
-    beforeDestroy() {
+    beforeUnmount() {
         clearTimeout(this._filterTimer);
         clearTimeout(this._fieldsReloadTimer);
         if (this._coordinationFieldsAbort) {
-            try {
-                this._coordinationFieldsAbort.abort();
-            } catch (_) {
-                /* ignore */
-            }
+            this._coordinationFieldsAbort.abort();
+        }
+        if (this._tableAbort) {
+            this._tableAbort.abort();
         }
     },
     watch: {
-        isTyping(value) {
-            if (!value) {
-                this.searchValue = this.search;
-            }
-        },
         filterInput() {
             clearTimeout(this._filterTimer);
             this._filterTimer = setTimeout(() => {
                 this.applyNormalizedSearchRefresh();
             }, 480);
-        },
-        percent() {
-            this.$nextTick(() => {
-                this.refreshPercentDisplay();
-            });
         },
         section() {
             this.scheduleReloadCoordinationFields();
@@ -137,21 +112,8 @@ window.vueApp = new Vue({
         thanawyaSystem() {
             this.scheduleReloadCoordinationFields();
         },
-        percentMaxTotal() {
-            this.$nextTick(() => {
-                this.refreshPercentDisplay();
-            });
-        },
         perPage() {
-            this.$nextTick(() => {
-                if (
-                    this.thanawyaSystem &&
-                    this.coordinationFieldsReady &&
-                    this.$refs.vuetable
-                ) {
-                    this.$refs.vuetable.refresh();
-                }
-            });
+            this.refreshTable();
         },
     },
     methods: {
@@ -167,14 +129,10 @@ window.vueApp = new Vue({
             }, 120);
         },
 
-        reloadCoordinationFieldsImmediate() {
+        reloadFieldsAndTable() {
             clearTimeout(this._fieldsReloadTimer);
             this._fieldsReloadTimer = null;
             return this.reloadCoordinationFieldsFromNetwork();
-        },
-
-        async reloadFieldsAndTable() {
-            return this.reloadCoordinationFieldsImmediate();
         },
 
         async reloadCoordinationFieldsFromNetwork() {
@@ -191,6 +149,8 @@ window.vueApp = new Vue({
                 }
                 this.coordinationFieldsReady = false;
                 this.coordinationFieldsError = null;
+                this.rows = [];
+                this.pagination = null;
                 this.fields = [
                     {
                         title: "اسم الكلية",
@@ -221,7 +181,6 @@ window.vueApp = new Vue({
             this._coordinationFieldsAbort = abortController;
 
             const url = window.coordinationTableFieldsUrl;
-            const token = document.querySelector('meta[name="csrf-token"]');
             if (!url) {
                 this.coordinationFieldsError =
                     "تعذر تحديد عنوان تحميل أعمدة الجدول.";
@@ -237,8 +196,8 @@ window.vueApp = new Vue({
                         "Content-Type": "application/json",
                         Accept: "application/json",
                         "X-Requested-With": "XMLHttpRequest",
-                        ...(token && token.getAttribute("content")
-                            ? { "X-CSRF-TOKEN": token.getAttribute("content") }
+                        ...(csrfToken()
+                            ? { "X-CSRF-TOKEN": csrfToken() }
                             : {}),
                     },
                     body: JSON.stringify({
@@ -296,9 +255,7 @@ window.vueApp = new Vue({
 
                 this.fields = fieldList;
                 this.coordinationFieldsReady = true;
-                this.$nextTick(() => {
-                    this.refreshPercentDisplay();
-                });
+                this.loadTable(1);
             } catch (e) {
                 if (e && e.name === "AbortError") {
                     return;
@@ -327,47 +284,93 @@ window.vueApp = new Vue({
             }
             return null;
         },
-        refreshPercentDisplay() {
-            if (
-                String(this.percent) === "1" &&
-                this.thanawyaSystem &&
-                this.percentMaxTotal &&
-                this.coordinationFieldsReady &&
-                this.$refs.vuetable
-            ) {
-                this.$refs.vuetable.refresh();
-            }
-        },
-        loading() {
-            document.body.classList.add("loading");
-        },
-        loaded() {
-            document.body.classList.remove("loading");
-        },
-        onPaginationData(paginationData) {
+        /** Fetch one page of rows (Laravel LengthAwarePaginator JSON). */
+        async loadTable(page) {
             if (!this.thanawyaSystem || !this.coordinationFieldsReady) {
                 return;
             }
-            if (this.$refs.pagination) {
-                this.$refs.pagination.setPaginationData(paginationData);
+            if (this._tableAbort) {
+                this._tableAbort.abort();
             }
-            if (this.$refs.paginationInfo) {
-                this.$refs.paginationInfo.setPaginationData(paginationData);
-            }
-            if (this.$refs.paginationTop) {
-                this.$refs.paginationTop.setPaginationData(paginationData);
-            }
-            if (this.$refs.paginationInfoTop) {
-                this.$refs.paginationInfoTop.setPaginationData(paginationData);
+            const abortController = new AbortController();
+            this._tableAbort = abortController;
+            const sort = this.sort[0];
+
+            this.tableLoading = true;
+            document.body.classList.add("loading");
+            try {
+                const res = await fetch(window.coordinationEdgesUrl, {
+                    signal: abortController.signal,
+                    credentials: "same-origin",
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Accept: "application/json",
+                        "X-Requested-With": "XMLHttpRequest",
+                        "X-CSRF-TOKEN": csrfToken(),
+                    },
+                    body: JSON.stringify({
+                        params: {
+                            sort: sort ? sort.sortField + "|" + sort.direction : "",
+                            page: page,
+                            per_page: Number(this.perPage) || 50,
+                            section: this.section,
+                            filter: this.filterInput,
+                            thanawya_system: this.thanawyaSystem,
+                        },
+                    }),
+                });
+                if (!res.ok) {
+                    throw new Error("HTTP " + res.status);
+                }
+                const json = await res.json();
+                // forPage() keeps keys, so pages after the first arrive as an object.
+                this.rows = Object.values(json.data || {});
+                this.pagination = json;
+            } catch (e) {
+                if (e && e.name === "AbortError") {
+                    return;
+                }
+                console.error(e);
+                alert("حصل عطل فني، ياريت تحاول في وقت تاني وبلغنا على صفحتنا على الفيسبوك");
+            } finally {
+                if (this._tableAbort === abortController) {
+                    this._tableAbort = null;
+                    this.tableLoading = false;
+                    document.body.classList.remove("loading");
+                }
             }
         },
+        refreshTable() {
+            this.loadTable(1);
+        },
         onChangePage(page) {
-            if (
-                this.coordinationFieldsReady &&
-                this.$refs.vuetable
-            ) {
-                this.$refs.vuetable.changePage(page);
+            this.loadTable(page);
+        },
+        sortBy(field) {
+            if (!field.sortField) {
+                return;
             }
+            const current = this.sort[0];
+            const direction =
+                current && current.field === field.name && current.direction === "asc"
+                    ? "desc"
+                    : "asc";
+            this.sort = [{ field: field.name, sortField: field.sortField, direction }];
+            this.refreshTable();
+        },
+        sortIcon(field) {
+            const current = this.sort[0];
+            if (!current || current.field !== field.name) {
+                return "fas fa-sort";
+            }
+            return current.direction === "asc" ? "fas fa-chevron-up" : "fas fa-chevron-down";
+        },
+        cell(row, field) {
+            const value = row[field.name];
+            return field.callback && typeof this[field.callback] === "function"
+                ? this[field.callback](value)
+                : value;
         },
         normalizeFilterInput(raw) {
             return raw
@@ -377,44 +380,24 @@ window.vueApp = new Vue({
                 .replace("كليه", "");
         },
         applyNormalizedSearchRefresh() {
-            const before = this.filterInput;
-            const normalized = this.normalizeFilterInput(before);
-            if (normalized !== before) {
+            const normalized = this.normalizeFilterInput(this.filterInput);
+            if (normalized !== this.filterInput) {
                 this.filterInput = normalized;
             }
-            this.$nextTick(() => {
-                if (
-                    this.thanawyaSystem &&
-                    this.coordinationFieldsReady &&
-                    this.$refs.vuetable
-                ) {
-                    this.$refs.vuetable.refresh();
-                }
-            });
+            this.refreshTable();
         },
         refreshTableNow() {
-            if (!this.thanawyaSystem) {
-                return;
-            }
             clearTimeout(this._filterTimer);
             this.applyNormalizedSearchRefresh();
         },
         clearSearch() {
             clearTimeout(this._filterTimer);
             this.filterInput = "";
-            this.$nextTick(() => {
-                if (
-                    this.thanawyaSystem &&
-                    this.coordinationFieldsReady &&
-                    this.$refs.vuetable
-                ) {
-                    this.$refs.vuetable.refresh();
-                }
-            });
+            this.refreshTable();
         },
         edgeView(value) {
             const n = Number(value);
-            if (!Number.isFinite(n)) {
+            if (value === null || value === "" || !Number.isFinite(n)) {
                 return "غير موجود";
             }
             if (String(this.percent) !== "1") {
@@ -427,4 +410,4 @@ window.vueApp = new Vue({
             return ((n / max) * 100).toFixed(2) + "%";
         },
     },
-});
+}).mount("#edgesApp");

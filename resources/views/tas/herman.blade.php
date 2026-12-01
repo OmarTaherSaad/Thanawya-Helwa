@@ -79,5 +79,4 @@
 </div>
 @endsection
 @section('scripts')
-<script src="{{ mix('js/herman.js') }}"></script>
 @endsection

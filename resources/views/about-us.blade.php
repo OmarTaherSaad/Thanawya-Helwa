@@ -186,14 +186,14 @@
         iframe.allowTransparency = 'true';
         document.getElementById('frameContainer').appendChild(iframe);
 </script>
-<script defer>
+<script type="module">
     $(document).scrollTop(0);
     var page = Array(3);
     page[0] = 1;
     page[1] = 1;
     page[2] = 1;
     window.onCall = true;
-    currentPage = 0;
+    let currentPage = 0;
     window.onload = function() {
         window.onCall = false;
     }
@@ -205,7 +205,7 @@
                     if ( $(el).offset().top < ($(window).scrollTop() + $(window).height()) ) {
                         window.onCall = true;
                         //Nearest element
-                        role = $(el).data('role');
+                        let role = $(el).data('role');
                         switch (role) {
                             case 'founder':
                                 page[0]++;

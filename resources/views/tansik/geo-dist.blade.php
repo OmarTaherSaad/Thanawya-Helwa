@@ -69,7 +69,7 @@
 @endsection
 
 @section('scripts')
-<script>
+<script type="module">
 function getAdmin(val) {
     $("#gov").attr('disabled',true);
     $("#adminDiv , #DistTable").hide();
@@ -83,7 +83,7 @@ function getAdmin(val) {
 
         } else {
             //Admins exist
-            JSONresponse = JSON.parse(r.data);
+            const JSONresponse = JSON.parse(r.data);
             $("#admins").empty();
             $("#admins").append('<option selected disabled>اختر الإدارة</option');
             JSONresponse.forEach(admin => {
@@ -136,7 +136,7 @@ function makeDistTable(DistArr) {
         if ($.inArray(item, itemtext) === -1) {
             itemtext.push(item);
             items.push([i, item]);
-            groupRowSpan = 1;
+            let groupRowSpan = 1;
             currGroupStartIdx = i;
             $this.data('rowspan', 1);
         } else {
@@ -160,5 +160,7 @@ function makeDistTable(DistArr) {
         scrollTop: $("#DistTable").offset().top - 100
     }, 1000);
 }
+    window.getAdmin = getAdmin;
+    window.getDist = getDist;
 </script>
 @endsection

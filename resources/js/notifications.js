@@ -1,8 +1,9 @@
-import Vue from 'vue';
-
+import "./bootstrap";
+import { createApp } from "vue";
 import Echo from "laravel-echo";
+import Pusher from "pusher-js";
 
-window.Pusher = require("pusher-js");
+window.Pusher = Pusher;
 window.Echo = new Echo({
     broadcaster: "pusher",
     key: "87b38bfbf726505f518b",
@@ -14,13 +15,12 @@ window.Echo = new Echo({
 import iziToast from "izitoast"; // https://github.com/dolce/iziToast
 import "izitoast/dist/css/iziToast.min.css";
 
-window.notifApp = new Vue({
-    el: "#NotifApp",
-    data: {
+window.notifApp = createApp({
+    data: () => ({
         notifications: [],
         userId: null,
         markReadURL: null
-    },
+    }),
     computed: {
         oldNotifications() {
             var temp = [];
@@ -77,10 +77,9 @@ window.notifApp = new Vue({
     },
     methods: {
         bindNotificationDropdown() {
-            const toggle =
-                this.$el &&
-                this.$el.querySelector &&
-                this.$el.querySelector('[data-bs-toggle="dropdown"]');
+            const toggle = document.querySelector(
+                '#NotifApp [data-bs-toggle="dropdown"]'
+            );
             if (toggle && window.bootstrap && window.bootstrap.Dropdown) {
                 window.bootstrap.Dropdown.getOrCreateInstance(toggle);
             }
@@ -119,4 +118,4 @@ window.notifApp = new Vue({
             });
         }
     }
-});
+}).mount("#NotifApp");

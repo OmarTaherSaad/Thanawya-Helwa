@@ -73,11 +73,11 @@
 @endsection
 
 @section('scripts')
-    <script>
+    <script type="module">
         $(".deleteBtn").on('click',(e) => {
             e.preventDefault;
             $("#deleteQuiz").attr('action',$(e.target).data('id'));
             $("#DeleteQuizIdentifier").html($(e.target).data('identifier'));
         });
-    </script>
+</script>
 @endsection

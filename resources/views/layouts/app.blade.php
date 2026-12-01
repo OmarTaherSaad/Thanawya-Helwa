@@ -43,7 +43,7 @@ if(array_key_exists('HTTP_ACCEPT_ENCODING',$_SERVER)) {
         {{-- Facebook Domain Verification --}}
         <meta name="facebook-domain-verification" content="jp9e6kb63rdhvbfwsxx8loghehmn4c" />
         {{--Splash Screen--}}
-        <link rel="stylesheet" href="{{ mix('css/splash-screen.css') }}">
+        @vite('resources/sass/splash-screen.scss')
         {{--Scripts (moved to end of <body> so DOM exists before Bootstrap/jQuery run) --}}
         <link rel="preload" href="/webfonts/fa-solid-900.woff2">
         <link rel="preload" href="/webfonts/fa-brands-400.woff2">
@@ -53,11 +53,11 @@ if(array_key_exists('HTTP_ACCEPT_ENCODING',$_SERVER)) {
         <script defer>
             //Load css files
             var tag = document.createElement("link");
-            tag.href = "{{ mix('css/app.css') }}";
+            tag.href = "{{ \Illuminate\Support\Facades\Vite::asset('resources/sass/app.scss') }}";
             tag.setAttribute('rel', 'stylesheet');
             document.getElementsByTagName("head")[0].appendChild(tag);
             tag = document.createElement("link");
-            tag.href = "{{ mix('css/fontawesome.css') }}";
+            tag.href = "{{ asset('css/fontawesome.css') }}";
             tag.setAttribute('rel', 'stylesheet');
             document.getElementsByTagName("head")[0].appendChild(tag);
         </script>
@@ -116,7 +116,7 @@ if(array_key_exists('HTTP_ACCEPT_ENCODING',$_SERVER)) {
         </div>
         @include('partials.footer')
         @include('partials.notification-setup')
-        <script src="{{ mix('js/app.js') }}"></script>
+        @vite('resources/js/app.js')
         @stack('styles')
         @stack('adsense-push')
         @yield('scripts')

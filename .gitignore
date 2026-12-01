@@ -17,3 +17,4 @@ deploy.sh
 run-schedule.sh
 .htaccess
 /**_subdomain/
+/public/build

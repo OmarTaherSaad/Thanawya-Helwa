@@ -65,8 +65,8 @@
 @endsection
 
 @section('scripts')
-<script src="{{ mix('js/post.js') }}"></script>
-<script defer>
+@vite('resources/js/post.js')
+<script type="module">
     window.vueApp.$data.tagsOptions = {!! $tags !!};
     window.vueApp.$data.tags = {!! $tagsSelected !!};
     window.vueApp.$data.post_content = `{!! $post->get_content() !!}`;
